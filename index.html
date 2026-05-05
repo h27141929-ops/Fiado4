@@ -1,0 +1,696 @@
+Aqui está um aplicativo completo e profissional para controle de vendas a prazo (fiado), com design moderno, gestão de clientes e envio pelo WhatsApp.
+
+```html
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>FiadoPro - Gestão de Crédito Inteligente</title>
+  <!-- Google Fonts + Font Awesome 6 (gratuito) -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0B1120 0%, #111827 100%);
+      font-family: 'Inter', sans-serif;
+      padding: 1.5rem;
+      min-height: 100vh;
+    }
+
+    /* Container principal com vidro e leveza */
+    .app-wrapper {
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+
+    /* Dashboard principal - 2 colunas responsivo */
+    .dashboard-pro {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+    }
+
+    /* Coluna esquerda: formulário + lista */
+    .col-main {
+      flex: 2;
+      min-width: 280px;
+    }
+
+    /* Coluna direita: resumo e estatísticas */
+    .col-stats {
+      flex: 1;
+      min-width: 260px;
+    }
+
+    /* Cards premium (vidro) */
+    .glass-card {
+      background: rgba(30, 41, 59, 0.75);
+      backdrop-filter: blur(12px);
+      border-radius: 2rem;
+      padding: 1.5rem;
+      margin-bottom: 1.8rem;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.4);
+      transition: transform 0.2s ease;
+    }
+
+    .glass-card:hover {
+      border-color: rgba(59, 130, 246, 0.4);
+    }
+
+    /* Títulos com ícone */
+    .section-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 1.5rem;
+      color: #F1F5F9;
+      letter-spacing: -0.3px;
+      border-left: 4px solid #3B82F6;
+      padding-left: 1rem;
+    }
+
+    .section-title i {
+      color: #60A5FA;
+      font-size: 1.3rem;
+    }
+
+    /* Formulário elegante */
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      color: #94A3B8;
+      margin-bottom: 0.4rem;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.9rem 1rem;
+      background: #0F172A;
+      border: 1px solid #334155;
+      border-radius: 1.2rem;
+      color: #F8FAFC;
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: #3B82F6;
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+    }
+
+    /* Botões premium */
+    .btn-primary {
+      background: linear-gradient(95deg, #2563EB, #3B82F6);
+      border: none;
+      width: 100%;
+      padding: 0.9rem;
+      border-radius: 1.8rem;
+      font-weight: 700;
+      font-size: 1rem;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 8px;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px -5px #1e40af60;
+      background: linear-gradient(95deg, #1D4ED8, #2563EB);
+    }
+
+    /* Barra de busca */
+    .search-wrapper {
+      position: relative;
+      margin-bottom: 1.2rem;
+    }
+
+    .search-wrapper i {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #64748B;
+    }
+
+    #busca {
+      width: 100%;
+      padding: 0.8rem 1rem 0.8rem 2.5rem;
+      background: #0F172A;
+      border: 1px solid #334155;
+      border-radius: 2rem;
+      color: #F1F5F9;
+      font-size: 0.9rem;
+    }
+
+    /* Lista de clientes estilizada */
+    .client-list {
+      max-height: 480px;
+      overflow-y: auto;
+      padding-right: 5px;
+    }
+
+    .client-card {
+      background: rgba(15, 23, 42, 0.7);
+      border-radius: 1.5rem;
+      padding: 1rem 1.2rem;
+      margin-bottom: 1rem;
+      transition: all 0.2s;
+      border-left: 4px solid transparent;
+      backdrop-filter: blur(4px);
+    }
+
+    .client-card.atrasado {
+      border-left: 4px solid #EF4444;
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .client-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .client-name {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #E2E8F0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .client-name i {
+      color: #60A5FA;
+      font-size: 0.9rem;
+    }
+
+    .client-date {
+      font-size: 0.7rem;
+      background: #1E293B;
+      padding: 4px 10px;
+      border-radius: 30px;
+      color: #94A3B8;
+    }
+
+    .client-details {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 12px 0;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .client-value {
+      font-weight: 800;
+      font-size: 1.4rem;
+      color: #FACC15;
+    }
+
+    .badge-status {
+      font-size: 0.7rem;
+      background: #2D3748;
+      padding: 4px 12px;
+      border-radius: 50px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn-whats {
+      background: #075E54;
+      border: none;
+      padding: 8px;
+      border-radius: 2rem;
+      color: white;
+      font-weight: 600;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex: 1;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-whats:hover {
+      background: #128C7E;
+    }
+
+    .btn-delete {
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid #EF4444;
+      padding: 8px;
+      border-radius: 2rem;
+      color: #FCA5A5;
+      font-weight: 600;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex: 1;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-delete:hover {
+      background: #EF4444;
+      color: white;
+      border-color: white;
+    }
+
+    /* Card Estatísticas */
+    .stat-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.8rem 0;
+      border-bottom: 1px solid #334155;
+    }
+
+    .stat-label {
+      color: #94A3B8;
+      font-weight: 500;
+    }
+
+    .stat-number {
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: #FACC15;
+    }
+
+    .total-debt {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: #FACC15;
+      text-align: center;
+      margin: 15px 0;
+    }
+
+    .info-note {
+      font-size: 0.7rem;
+      text-align: center;
+      margin-top: 1rem;
+      color: #5b6e8c;
+    }
+
+    /* Scroll bonito */
+    .client-list::-webkit-scrollbar {
+      width: 5px;
+    }
+    .client-list::-webkit-scrollbar-track {
+      background: #1E293B;
+      border-radius: 10px;
+    }
+    .client-list::-webkit-scrollbar-thumb {
+      background: #3B82F6;
+      border-radius: 10px;
+    }
+
+    /* Responsividade */
+    @media (max-width: 780px) {
+      body {
+        padding: 1rem;
+      }
+      .glass-card {
+        padding: 1.2rem;
+      }
+      .client-value {
+        font-size: 1.2rem;
+      }
+    }
+
+    /* Efeitos de notificação sutil */
+    .toast-notify {
+      position: fixed;
+      bottom: 25px;
+      right: 25px;
+      background: #1E293B;
+      backdrop-filter: blur(20px);
+      padding: 10px 18px;
+      border-radius: 2rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #A7F3D0;
+      border-left: 3px solid #10B981;
+      z-index: 1000;
+      box-shadow: 0 8px 20px black;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-wrapper">
+  <div style="margin-bottom: 1rem; text-align: center;">
+    <h1 style="font-size: 1.7rem; background: linear-gradient(135deg, #E2E8F0, #94A3B8); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: -0.5px;">
+      <i class="fas fa-hand-holding-usd"></i> FiadoPro
+    </h1>
+    <p style="color: #94A3B8; font-size: 0.85rem;">Gestão de crédito inteligente · Cobrança profissional</p>
+  </div>
+
+  <div class="dashboard-pro">
+    <!-- Coluna principal: cadastro + listagem -->
+    <div class="col-main">
+      <!-- Card de cadastro -->
+      <div class="glass-card">
+        <div class="section-title">
+          <i class="fas fa-user-plus"></i> Novo Crédito
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-user"></i> Nome completo</label>
+          <input type="text" id="nome" class="form-control" placeholder="Ex: Ana Beatriz Souza" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-money-bill-wave"></i> Valor (R$)</label>
+          <input type="number" id="valor" class="form-control" placeholder="0,00" step="0.01">
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-calendar-alt"></i> Data de vencimento</label>
+          <input type="date" id="data" class="form-control">
+        </div>
+        <button class="btn-primary" onclick="adicionarCliente()">
+          <i class="fas fa-save"></i> Registrar Fiado
+        </button>
+      </div>
+
+      <!-- Listagem + busca -->
+      <div class="glass-card">
+        <div class="section-title">
+          <i class="fas fa-users"></i> Clientes com Débito
+        </div>
+        <div class="search-wrapper">
+          <i class="fas fa-search"></i>
+          <input type="text" id="busca" placeholder="Buscar por nome..." onkeyup="renderizarClientes()">
+        </div>
+        <div id="listaClientes" class="client-list">
+          <!-- Clientes serão inseridos via JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Coluna de estatísticas -->
+    <div class="col-stats">
+      <div class="glass-card">
+        <div class="section-title">
+          <i class="fas fa-chart-line"></i> Resumo Financeiro
+        </div>
+        <div class="stat-item">
+          <span class="stat-label"><i class="fas fa-user-friends"></i> Total Clientes</span>
+          <span class="stat-number" id="totalClientes">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label"><i class="fas fa-clock"></i> Débitos Vencidos</span>
+          <span class="stat-number" id="totalVencidos">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label"><i class="fas fa-hourglass-half"></i> A Vencer</span>
+          <span class="stat-number" id="totalAVencer">0</span>
+        </div>
+        <div class="total-debt" id="somaTotalDebitos">
+          R$ 0,00
+        </div>
+        <div class="info-note">
+          <i class="fas fa-shield-alt"></i> Dados salvos localmente
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="section-title">
+          <i class="fas fa-lightbulb"></i> Dica Rápida
+        </div>
+        <p style="font-size: 0.8rem; color: #CBD5E1; line-height: 1.4;">
+          Clientes com <strong style="color:#EF4444">vencimento expirado</strong> aparecem com alerta vermelho.<br>
+          Utilize o botão <i class="fab fa-whatsapp"></i> para cobrar profissionalmente via WhatsApp.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ===================== MODELO DE DADOS =====================
+  let clientes = JSON.parse(localStorage.getItem("clientes_fiado_pro")) || [];
+
+  // Função auxiliar para salvar no localStorage
+  function salvarNoStorage() {
+    localStorage.setItem("clientes_fiado_pro", JSON.stringify(clientes));
+  }
+
+  // Função para formatar moeda brasileira
+  function formatarMoeda(valor) {
+    let numero = parseFloat(valor);
+    if (isNaN(numero)) numero = 0;
+    return numero.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+
+  // Adicionar novo cliente (fiado)
+  function adicionarCliente() {
+    const nomeInput = document.getElementById("nome");
+    const valorInput = document.getElementById("valor");
+    const dataInput = document.getElementById("data");
+
+    let nome = nomeInput.value.trim();
+    let valor = valorInput.value.trim();
+    let data = dataInput.value;
+
+    if (nome === "") {
+      mostrarToast("❌ Informe o nome do cliente", "#EF4444");
+      return;
+    }
+    if (valor === "" || isNaN(parseFloat(valor)) || parseFloat(valor) <= 0) {
+      mostrarToast("⚠️ Digite um valor válido (maior que zero)", "#F97316");
+      return;
+    }
+    if (data === "") {
+      mostrarToast("📅 Selecione a data de vencimento", "#3B82F6");
+      return;
+    }
+
+    // Validação de data futura? permitimos qualquer data (inclusive passado)
+    const novoCliente = {
+      id: Date.now() + Math.random() * 1000,
+      nome: nome,
+      valor: parseFloat(valor),
+      data: data,
+      criadoEm: new Date().toISOString()
+    };
+
+    clientes.push(novoCliente);
+    salvarNoStorage();
+    // limpar campos
+    nomeInput.value = "";
+    valorInput.value = "";
+    dataInput.value = "";
+    
+    renderizarClientes();
+    atualizarEstatisticas();
+    mostrarToast(`✅ ${nome} adicionado com sucesso!`, "#10B981");
+  }
+
+  // Excluir cliente
+  function excluirCliente(id) {
+    const clienteEncontrado = clientes.find(c => c.id == id);
+    if (clienteEncontrado && confirm(`Deseja realmente excluir o débito de ${clienteEncontrado.nome}?`)) {
+      clientes = clientes.filter(c => c.id != id);
+      salvarNoStorage();
+      renderizarClientes();
+      atualizarEstatisticas();
+      mostrarToast(`🗑️ Cliente removido`, "#F87171");
+    }
+  }
+
+  // Função para enviar mensagem personalizada via WhatsApp
+  function cobrarWhatsApp(cliente) {
+    const nome = cliente.nome;
+    const valor = formatarMoeda(cliente.valor);
+    const dataVenc = cliente.data;
+    // Formatar data para pt-br
+    const [ano, mes, dia] = dataVenc.split("-");
+    const dataBr = `${dia}/${mes}/${ano}`;
+    
+    // Mensagem profissional e amigável para cobrança
+    const mensagem = `Olá *${nome}*, tudo bem? 😊\n\nPassando para lembrar gentilmente sobre o débito no valor de *${valor}*, com vencimento em *${dataBr}*.\n\n🔹 *FiadoPro* - Estamos à disposição para regularização. Qualquer dúvida, é só chamar!\n\nAgradecemos pela confiança. 🙏`;
+    
+    const urlWhats = `https://wa.me/?text=${encodeURIComponent(mensagem)}`;
+    window.open(urlWhats, '_blank');
+    mostrarToast(`📱 Abrindo WhatsApp para ${nome}`, "#25D366");
+  }
+
+  // Renderizar lista com busca e status atrasado
+  function renderizarClientes() {
+    const termoBusca = document.getElementById("busca").value.toLowerCase().trim();
+    const listaDiv = document.getElementById("listaClientes");
+    if (!listaDiv) return;
+
+    let clientesFiltrados = clientes.filter(cli => cli.nome.toLowerCase().includes(termoBusca));
+    
+    // ordenar por data mais antiga (urgência)
+    clientesFiltrados.sort((a,b) => new Date(a.data) - new Date(b.data));
+    
+    if (clientesFiltrados.length === 0) {
+      listaDiv.innerHTML = `<div style="text-align:center; padding: 2rem; color:#94A3B8"><i class="fas fa-inbox"></i> Nenhum cliente encontrado</div>`;
+      return;
+    }
+
+    const hoje = new Date();
+    hoje.setHours(0,0,0,0);
+    
+    let html = "";
+    for (let cli of clientesFiltrados) {
+      const dataVenc = new Date(cli.data);
+      dataVenc.setHours(0,0,0,0);
+      const estaAtrasado = dataVenc < hoje;
+      const valorFormatado = formatarMoeda(cli.valor);
+      
+      // Máscara da data para exibição
+      const [anoM, mesM, diaM] = cli.data.split("-");
+      const dataExibicao = `${diaM}/${mesM}/${anoM}`;
+      
+      html += `
+        <div class="client-card ${estaAtrasado ? 'atrasado' : ''}">
+          <div class="client-header">
+            <div class="client-name">
+              <i class="fas fa-user-circle"></i> ${escapeHtml(cli.nome)}
+            </div>
+            <div class="client-date"><i class="far fa-calendar-alt"></i> ${dataExibicao}</div>
+          </div>
+          <div class="client-details">
+            <div class="client-value">${valorFormatado}</div>
+            <div class="badge-status">
+              <i class="fas ${estaAtrasado ? 'fa-exclamation-triangle' : 'fa-hourglass-half'}" style="color:${estaAtrasado ? '#EF4444' : '#FBBF24'}"></i>
+              ${estaAtrasado ? 'VENCIDO' : 'Pendente'}
+            </div>
+          </div>
+          <div class="btn-group">
+            <button class="btn-whats" onclick="cobrarWhatsApp(${JSON.stringify(cli).replace(/"/g, '&quot;')})">
+              <i class="fab fa-whatsapp"></i> Cobrar
+            </button>
+            <button class="btn-delete" onclick="excluirCliente(${cli.id})">
+              <i class="fas fa-trash-alt"></i> Excluir
+            </button>
+          </div>
+        </div>
+      `;
+    }
+    listaDiv.innerHTML = html;
+  }
+
+  // Utilitário para evitar XSS simples
+  function escapeHtml(str) {
+    return str.replace(/[&<>]/g, function(m) {
+      if(m === '&') return '&amp;';
+      if(m === '<') return '&lt;';
+      if(m === '>') return '&gt;';
+      return m;
+    }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+      return c;
+    });
+  }
+
+  // Atualizar estatísticas: total clientes, soma, vencidos, a vencer
+  function atualizarEstatisticas() {
+    const hoje = new Date();
+    hoje.setHours(0,0,0,0);
+    
+    let totalClientes = clientes.length;
+    let somaTotal = 0;
+    let vencidosCount = 0;
+    let aVencerCount = 0;
+    
+    for (let cli of clientes) {
+      const valorNum = parseFloat(cli.valor);
+      if (!isNaN(valorNum)) somaTotal += valorNum;
+      
+      const dataVenc = new Date(cli.data);
+      dataVenc.setHours(0,0,0,0);
+      if (dataVenc < hoje) {
+        vencidosCount++;
+      } else {
+        aVencerCount++;
+      }
+    }
+    
+    document.getElementById("totalClientes").innerText = totalClientes;
+    document.getElementById("totalVencidos").innerText = vencidosCount;
+    document.getElementById("totalAVencer").innerText = aVencerCount;
+    document.getElementById("somaTotalDebitos").innerHTML = formatarMoeda(somaTotal);
+  }
+  
+  // Toast sutil (feedback moderno)
+  let toastTimeout = null;
+  function mostrarToast(mensagem, corBorda = "#10B981") {
+    let existingToast = document.querySelector(".toast-notify");
+    if(existingToast) existingToast.remove();
+    
+    const toast = document.createElement("div");
+    toast.className = "toast-notify";
+    toast.style.borderLeftColor = corBorda;
+    toast.innerHTML = `<i class="fas fa-circle-info" style="margin-right:8px;"></i> ${mensagem}`;
+    document.body.appendChild(toast);
+    
+    if(toastTimeout) clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => {
+      if(toast) toast.style.opacity = "0";
+      setTimeout(() => { if(toast && toast.remove) toast.remove(); }, 400);
+    }, 2800);
+  }
+
+  // Sincronizar quando a tela carregar e qualquer alteração de storage
+  window.addEventListener("load", () => {
+    renderizarClientes();
+    atualizarEstatisticas();
+  });
+  
+  // Evento de escuta para atualização em múltiplas abas
+  window.addEventListener("storage", (e) => {
+    if (e.key === "clientes_fiado_pro") {
+      clientes = JSON.parse(localStorage.getItem("clientes_fiado_pro")) || [];
+      renderizarClientes();
+      atualizarEstatisticas();
+      mostrarToast("🔄 Dados atualizados automaticamente", "#60A5FA");
+    }
+  });
+
+  // Inicialização garantida (caso scripts demorem)
+  renderizarClientes();
+  atualizarEstatisticas();
+</script>
+
+</body>
+</html>
+```
